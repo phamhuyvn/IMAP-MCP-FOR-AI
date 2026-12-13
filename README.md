@@ -1,4 +1,4 @@
-# MailGateway MCP 1.2.0 (đặc tả v2.0)
+# MailGateway MCP
 
 Cổng MCP tự host, nhiều người dùng, cho phép AI agent **đọc** email qua IMAP. Mỗi người đăng nhập web, thêm tài khoản IMAP, tạo API key giới hạn theo tài khoản và quyền, rồi cấu hình Codex (Bearer API key) hoặc kết nối Claude app qua OAuth ([docs/claude-connect.md](docs/claude-connect.md)).
 
@@ -63,3 +63,6 @@ sudo env "PATH=$PATH" tests/container/run.sh mailgateway-mcp:1.0.0
 ## Tài liệu
 
 [Kiến trúc](docs/architecture.md) · [Threat model](docs/threat-model.md) · [REST API](docs/api.md) · [MCP tools](docs/mcp-tools.md) · [Kết nối Codex](docs/codex-connect.md) · [Backup/restore](docs/backup-restore.md) · [Xử lý sự cố](docs/troubleshooting.md) · [ADR](docs/adr) · [Kế hoạch](PLAN.md) · [Tiến độ](PROGRESS.md) · [Deploy tự động](docs/deploy-github.md)
+
+## Giấy phép
+Miễn phí và mã nguồn mở theo [GNU AGPL-3.0](LICENSE).
