@@ -21,6 +21,9 @@ EOF
 cat >"$work/bin/docker" <<'EOF'
 #!/usr/bin/env bash
 echo "docker $*" >>calls
+# "missing": the image is not local yet. "stale-login": only anonymous pulls work.
+if [ "$1 $2" = "image inspect" ] && [ -e missing ]; then exit 1; fi
+if [ "$1" = pull ] && [ -e stale-login ] && [ -z "${DOCKER_CONFIG:-}" ]; then exit 1; fi
 if [ "$1" = images ]; then printf '%s\n' repo/app:sha-4444444 repo/app:sha-3333333 repo/app:sha-2222222 repo/app:sha-1111111 repo/app:main; fi
 EOF
 chmod +x "$work/scripts/"*.sh "$work/bin/docker"
@@ -33,7 +36,7 @@ expect() { # name command...
   if "$@" >/dev/null 2>&1; then echo "PASS $name"; else echo "FAIL $name"; failed=1; fi
 }
 reset() {
-  rm -f calls broken fail-backup
+  rm -f calls broken fail-backup missing stale-login
   printf 'PUBLIC_BASE_URL=https://mail.example.test\nDEPLOY_IMAGE=repo/app\nMAILGATEWAY_IMAGE=repo/app:sha-3333333\n' >.env
 }
 deployed() { grep -qx "MAILGATEWAY_IMAGE=repo/app:$1" .env; }
@@ -60,5 +63,10 @@ reset
 touch fail-backup
 expect "stops when the backup fails" bash -c '! scripts/deploy.sh sha-4444444'
 expect "leaves the running image alone" deployed sha-3333333
+
+reset
+touch missing stale-login
+expect "pulls anonymously when the stored login is refused" env -u DOCKER_CONFIG scripts/deploy.sh sha-4444444
+expect "then deploys it" deployed sha-4444444
 
 exit "$failed"

@@ -22,7 +22,16 @@ image="$repository:$tag"
 exec 9>.deploy.lock
 flock -w 600 9 || { echo "another deployment is still running" >&2; exit 3; }
 
-docker image inspect "$image" >/dev/null 2>&1 || docker pull -q "$image"
+# A stale stored login makes the registry refuse even a public image, so retry without credentials.
+pull() {
+  docker pull -q "$image" && return
+  local anonymous status=0
+  anonymous="$(mktemp -d)"
+  DOCKER_CONFIG="$anonymous" docker pull -q "$image" || status=$?
+  rm -rf "$anonymous"
+  return "$status"
+}
+docker image inspect "$image" >/dev/null 2>&1 || pull
 # No backup, no upgrade.
 scripts/backup.sh
 
