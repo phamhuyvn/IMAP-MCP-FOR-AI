@@ -23,6 +23,10 @@ ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000 \
     DB_PATH=/data/mailgateway.sqlite \
     MASTER_KEY_FILE=/run/secrets/master_key \
     CURSOR_KEY_FILE=/run/secrets/cursor_key
+# Security fixes Debian has published since the pinned base image was built (CVE-2026-84243,
+# CVE-2026-136270). Drop these two lines once a newer base digest includes libc6 2.41-12+deb13u6.
+RUN apt-get update && apt-get install -y --no-install-recommends --only-upgrade libc6 libc-bin \
+  && rm -rf /var/lib/apt/lists/*
 RUN groupadd --gid 10001 mailgateway \
   && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin mailgateway \
   && install -d -o 10001 -g 10001 -m 0700 /data \
