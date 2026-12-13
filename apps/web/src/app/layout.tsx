@@ -1,10 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import {
-  Activity, KeyRound, LayoutDashboard, Languages, LogOut, Mail, Menu, Moon, Plug, ScrollText, Settings, UserRound, Users,
+  Activity, Languages, LogOut, Mail, Menu, Moon, Plug, Settings, UserRound,
 } from 'lucide-react';
 import { Dialog } from 'radix-ui';
 import { useState } from 'react';
-import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { ErrorNote, Loading } from '@/components/common';
 import { sessionKey, useSession } from '@/features/auth/session';
@@ -30,20 +30,10 @@ function Navigation({ admin, onNavigate }: { admin: boolean; onNavigate?: () => 
   );
   return (
     <nav className="grid gap-1">
-      {link('/dashboard', t('nav.dashboard'), LayoutDashboard)}
-      {link('/accounts', t('nav.accounts'), Mail)}
-      {link('/mcp-keys', t('nav.keys'), KeyRound)}
       {link('/connect', t('nav.connect'), Plug)}
+      {link('/accounts', t('nav.accounts'), Mail)}
       {link('/activity', t('nav.activity'), Activity)}
-      {link('/profile', t('nav.profile'), UserRound)}
-      {admin && (
-        <>
-          <p className="text-muted-foreground mt-4 px-3 text-xs font-medium uppercase">{t('nav.admin')}</p>
-          {link('/admin/users', t('nav.users'), Users)}
-          {link('/admin/settings', t('nav.settings'), Settings)}
-          {link('/admin/logs', t('nav.logs'), ScrollText)}
-        </>
-      )}
+      {admin && link('/admin', t('nav.admin'), Settings)}
     </nav>
   );
 }
@@ -95,7 +85,13 @@ export function Layout() {
             <span className="font-semibold">MailGateway</span>
           </div>
           <div className="flex items-center gap-1">
-            <span className="text-muted-foreground hidden max-w-48 truncate text-sm sm:inline">{user.display_name}</span>
+            <Button asChild size="sm" variant="ghost">
+              <Link to="/profile" title={t('nav.profile')}>
+                <UserRound aria-hidden />
+                <span className="hidden max-w-48 truncate sm:inline">{user.display_name}</span>
+                <span className="sr-only">{t('nav.profile')}</span>
+              </Link>
+            </Button>
             <Button size="sm" variant="ghost" onClick={() => setLanguage(language === 'vi' ? 'en' : 'vi')}>
               <Languages aria-hidden />
               <span className="hidden sm:inline">{t('nav.language')}</span>
@@ -119,5 +115,5 @@ export function Layout() {
 
 export function AdminOnly() {
   const session = useSession();
-  return session.data?.user.role === 'ADMIN' ? <Outlet /> : <Navigate to="/dashboard" replace />;
+  return session.data?.user.role === 'ADMIN' ? <Outlet /> : <Navigate to="/connect" replace />;
 }

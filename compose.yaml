@@ -4,7 +4,7 @@ name: mailgateway
 
 services:
   mailgateway:
-    image: ${MAILGATEWAY_IMAGE:-mailgateway-mcp:1.4.0}
+    image: ${MAILGATEWAY_IMAGE:-mailgateway-mcp:1.5.0}
     restart: unless-stopped
     init: true
     user: "10001:10001"
@@ -19,7 +19,7 @@ services:
       # Database copies in ./data/backups; the key files are backed up separately.
       BACKUP_EVERY_HOURS: ${BACKUP_EVERY_HOURS:-24}
       BACKUP_KEEP: ${BACKUP_KEEP:-14}
-      # Only changed while rotating the master key (docs/backup-restore.md).
+      # Only changed while rotating the master key (docs/operations.md).
       MASTER_KEY_FILE: ${MASTER_KEY_FILE:-/run/secrets/master_key}
       MASTER_KEY_VERSION: ${MASTER_KEY_VERSION:-1}
       MASTER_KEY_OLD_FILES: ${MASTER_KEY_OLD_FILES:-}

@@ -61,8 +61,9 @@ test('A01: login errors are generic and there is no public registration', async 
 
 test('A01: admin invites a user who registers from the one-time link', async () => {
   await signIn(admin, 'admin');
-  await expect(admin.getByRole('heading', { name: 'Tổng quan' })).toBeVisible();
-  await admin.getByRole('link', { name: 'Người dùng' }).click();
+  await expect(admin.getByRole('heading', { name: 'Kết nối AI' })).toBeVisible();
+  await admin.getByRole('link', { name: 'Quản trị' }).click();
+  await expect(admin).toHaveURL(/\/admin\/users/);
   await admin.getByLabel('Tên đăng nhập hoặc email').fill('alice');
   await admin.getByRole('button', { name: 'Mời người dùng' }).click();
   const link = await admin.getByLabel('URL', { exact: true }).innerText();
@@ -74,8 +75,8 @@ test('A01: admin invites a user who registers from the one-time link', async () 
   await alice.getByLabel('Mật khẩu', { exact: true }).fill(PASSWORD);
   await alice.getByLabel('Nhập lại mật khẩu').fill(PASSWORD);
   await alice.getByRole('button', { name: 'Tạo tài khoản' }).click();
-  await expect(alice).toHaveURL(/\/dashboard/);
-  await expect(alice.getByRole('link', { name: 'Người dùng' })).toHaveCount(0);
+  await expect(alice).toHaveURL(/\/connect/);
+  await expect(alice.getByRole('link', { name: 'Quản trị' })).toHaveCount(0);
 });
 
 test('A02: add, test, save, edit, disable and enable a mail account', async () => {
@@ -83,7 +84,7 @@ test('A02: add, test, save, edit, disable and enable a mail account', async () =
   await expect(alice.getByText(/Host được phép: .*imap\.test\.local/)).toBeVisible();
   // Ordinary users get no link to the system settings.
   await expect(alice.getByRole('link', { name: 'Thêm host trong Cấu hình hệ thống' })).toHaveCount(0);
-  await alice.getByRole('link', { name: 'Tài khoản email' }).click();
+  await alice.getByRole('link', { name: 'Hộp mail' }).click();
   await expect(alice.getByText('Chưa có tài khoản email nào.')).toBeVisible();
   await alice.getByRole('link', { name: 'Thêm tài khoản' }).click();
   await alice.getByLabel('Tên tài khoản').fill('Hộp thư công việc');
@@ -101,7 +102,7 @@ test('A02: add, test, save, edit, disable and enable a mail account', async () =
   // Saving a mailbox leads straight to connecting it, with that mailbox preselected.
   await expect(alice).toHaveURL(/\/connect\?account=/);
   await expect(alice.getByRole('checkbox', { name: /Hộp thư công việc/ })).toBeChecked();
-  await alice.getByRole('link', { name: 'Tài khoản email' }).click();
+  await alice.getByRole('link', { name: 'Hộp mail' }).click();
   await expect(alice.getByRole('heading', { name: 'Hộp thư công việc' })).toBeVisible();
   await expect(alice.getByText('al***@test.local')).toBeVisible();
 
@@ -114,7 +115,7 @@ test('A02: add, test, save, edit, disable and enable a mail account', async () =
   await alice.getByRole('button', { name: 'Lưu' }).click();
   await expect(alice.getByText('Đã lưu')).toBeVisible();
 
-  await alice.getByRole('link', { name: 'Tài khoản email' }).click();
+  await alice.getByRole('link', { name: 'Hộp mail' }).click();
   await alice.getByRole('button', { name: 'Tắt' }).click();
   await expect(alice.getByText('Đã tắt')).toBeVisible();
   await alice.getByRole('button', { name: 'Bật' }).click();
@@ -122,17 +123,18 @@ test('A02: add, test, save, edit, disable and enable a mail account', async () =
 });
 
 test('A14: the key is shown once, snippets copy correctly and the key works over MCP', async () => {
-  await alice.getByRole('link', { name: 'MCP Key' }).click();
-  await alice.getByRole('link', { name: 'Tạo key' }).click();
+  await alice.getByRole('link', { name: 'Kết nối AI' }).click();
+  await expect(alice.getByRole('checkbox', { name: /Hộp thư chính/ })).toBeChecked();
+  await alice.getByRole('radio', { name: 'Codex' }).check({ force: true });
+  await alice.getByText('Quyền và hạn dùng').click();
   await alice.getByLabel('Tên key').fill('Codex laptop');
-  await alice.getByRole('checkbox', { name: /Hộp thư chính/ }).check();
-  await alice.getByRole('button', { name: 'Tạo key' }).click();
+  await alice.getByRole('checkbox', { name: /attachments:read/ }).uncheck();
+  await alice.getByRole('button', { name: 'Tạo token' }).click();
   token = (await alice.getByLabel('MCP token', { exact: true }).innerText()).trim();
   expect(token).toMatch(/^mgw_[a-f0-9]{16}_[A-Za-z0-9_-]{43}$/);
 
   await alice.getByRole('button', { name: 'Sao chép MCP token', exact: true }).click();
   expect(await alice.evaluate(() => navigator.clipboard.readText())).toBe(token);
-  await alice.getByRole('radio', { name: 'Codex' }).check({ force: true });
   await alice.getByRole('button', { name: 'Sao chép Lệnh cài đặt' }).click();
   const command = await alice.evaluate(() => navigator.clipboard.readText());
   expect(command).toContain(`codex mcp add mailgateway --url '${base}/mcp'`);
@@ -152,16 +154,17 @@ test('A14: the key is shown once, snippets copy correctly and the key works over
   expect((await tool(client, 'read_email', { ref: found.items[0].ref })).data.body_text).toContain('End to end body');
   await client.close();
 
-  await alice.getByRole('button', { name: 'Tôi đã lưu key' }).click();
   await expect(alice.getByTestId('key-card')).toContainText('Codex laptop');
-  await expect(alice.locator('body')).not.toContainText(token);
-  await alice.getByRole('link', { name: 'Kết nối' }).click();
-  await expect(alice.locator('pre[aria-label^="Codex"]')).toContainText('MAIL_MCP_TOKEN');
+  await expect(alice.getByTestId('key-card')).not.toContainText('attachments:read');
+  // Leaving the page forgets the token for good.
+  await alice.getByRole('link', { name: 'Nhật ký' }).click();
+  await alice.getByRole('link', { name: 'Kết nối AI' }).click();
+  await expect(alice.getByTestId('key-card')).toContainText('Codex laptop');
   await expect(alice.locator('body')).not.toContainText(token);
 });
 
 test('the connect page creates a token in one click and reports the connection', async () => {
-  await alice.getByRole('link', { name: 'Kết nối', exact: true }).click();
+  await alice.getByRole('link', { name: 'Kết nối AI' }).click();
   await alice.getByRole('radio', { name: 'Claude Code' }).check({ force: true });
   await alice.getByRole('button', { name: 'Tạo token' }).click();
   const fresh = (await alice.getByLabel('MCP token', { exact: true }).innerText()).trim();
@@ -182,30 +185,47 @@ test('activity log, revocation and English UI', async () => {
   await alice.getByLabel('Sự kiện / công cụ').selectOption('mcp.search_emails');
   await expect(alice.getByRole('cell', { name: 'mcp.read_email' })).toHaveCount(0);
 
-  await alice.getByRole('link', { name: 'MCP Key' }).click();
+  await alice.getByRole('link', { name: 'Kết nối AI' }).click();
   const manual = alice.getByTestId('key-card').filter({ hasText: 'Codex laptop' });
   await manual.getByRole('button', { name: 'Thu hồi' }).click();
   await alice.getByRole('dialog').getByRole('button', { name: 'Xác nhận' }).click();
   await expect(manual).toContainText('Đã thu hồi');
   await expect(mcpClient(base, token)).rejects.toThrow();
 
+  // Rotating shows the replacement once, on the same page.
+  const second = alice.getByTestId('key-card').filter({ hasText: 'Claude Code' }).filter({ hasText: 'Hiệu lực' });
+  await second.getByRole('button', { name: 'Xoay key' }).click();
+  await alice.getByRole('dialog').getByRole('button', { name: 'Xác nhận' }).click();
+  await expect(alice.getByLabel('MCP token', { exact: true })).toBeVisible();
+  await alice.getByRole('button', { name: 'Tôi đã lưu key' }).click();
+  await expect(alice.getByLabel('MCP token', { exact: true })).toHaveCount(0);
+
   await alice.getByRole('button', { name: 'English' }).click();
-  await expect(alice.getByRole('heading', { name: 'MCP keys' })).toBeVisible();
+  await expect(alice.getByRole('heading', { name: 'Connect AI' })).toBeVisible();
   await alice.getByRole('button', { name: 'Tiếng Việt' }).click();
 });
 
 test('A14: every page fits a phone screen and the drawer navigates', async () => {
   await alice.setViewportSize({ width: 360, height: 740 });
   await alice.getByRole('button', { name: 'Mở menu' }).click();
-  await alice.getByRole('dialog').getByRole('link', { name: 'Tổng quan' }).click();
+  await alice.getByRole('dialog').getByRole('link', { name: 'Hộp mail' }).click();
   await expect(alice.getByRole('dialog')).toHaveCount(0);
-  for (const path of ['/dashboard', '/accounts', '/accounts/new', '/mcp-keys', '/mcp-keys/new', '/connect', '/activity', '/profile']) {
+  for (const path of ['/accounts', '/accounts/new', '/connect', '/activity', '/profile']) {
     await alice.goto(path);
     await expect(alice.getByRole('heading', { level: 1 })).toBeVisible();
     await alice.waitForLoadState('networkidle');
     const overflow = await alice.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, `horizontal overflow on ${path}`).toBeLessThanOrEqual(0);
   }
+  // Addresses of earlier releases still lead somewhere.
+  for (const old of ['/dashboard', '/mcp-keys', '/mcp-keys/new']) {
+    await alice.goto(old);
+    await expect(alice).toHaveURL(`${base}/connect`);
+  }
+  await alice.getByRole('link', { name: 'Hồ sơ' }).click();
+  await expect(alice).toHaveURL(`${base}/profile`);
+  await alice.goto('/admin/users');
+  await expect(alice).toHaveURL(`${base}/connect`);
   await alice.setViewportSize({ width: 1280, height: 720 });
 });
 
@@ -222,7 +242,7 @@ test('admin settings, system log, lock and password reset', async () => {
   await card.getByRole('button', { name: 'Khóa' }).click();
   await admin.getByRole('dialog').getByRole('button', { name: 'Xác nhận' }).click();
   await expect(card).toContainText('LOCKED');
-  await alice.goto('/dashboard');
+  await alice.goto('/connect');
   await expect(alice).toHaveURL(/\/login/);
   await card.getByRole('button', { name: 'Mở khóa' }).click();
   await admin.getByRole('dialog').getByRole('button', { name: 'Xác nhận' }).click();
@@ -237,7 +257,7 @@ test('admin settings, system log, lock and password reset', async () => {
   await alice.getByRole('button', { name: 'Đặt lại mật khẩu' }).click();
   await expect(alice.getByText('Đã đổi mật khẩu')).toBeVisible();
   await signIn(alice, 'alice', 'a completely new password');
-  await expect(alice).toHaveURL(/\/dashboard/);
+  await expect(alice).toHaveURL(/\/connect/);
   await alice.getByRole('button', { name: 'Đăng xuất' }).click();
   await expect(alice).toHaveURL(/\/login/);
 });
@@ -284,7 +304,7 @@ test('OAuth: a connector signs the user in, asks for consent and gets a working 
 
 test('delete account and no browser errors', async () => {
   await signIn(alice, 'alice', 'a completely new password');
-  await alice.getByRole('link', { name: 'Tài khoản email' }).click();
+  await alice.getByRole('link', { name: 'Hộp mail' }).click();
   await alice.getByRole('button', { name: 'Xóa' }).click();
   await alice.getByRole('dialog').getByRole('button', { name: 'Xác nhận' }).click();
   await expect(alice.getByText('Chưa có tài khoản email nào.')).toBeVisible();

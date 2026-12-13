@@ -14,29 +14,12 @@ export function configSnippets(baseUrl: string): ConfigSnippets {
     '',
   ].join('\n');
   const install = installCommands(url);
-  const powershell = [
-    '$secret = Read-Host "MCP key" -AsSecureString',
-    `$env:${TOKEN_ENV_VAR} = [System.Net.NetworkCredential]::new('', $secret).Password`,
-    'codex mcp list',
-    'codex',
-    `# Remove-Item Env:${TOKEN_ENV_VAR}`,
-    '',
-  ].join('\n');
-  const bash = [
-    // `read -p` means something else in zsh, so the prompt is printed separately.
-    `printf 'MCP key: '; read -rs ${TOKEN_ENV_VAR}; echo`,
-    `export ${TOKEN_ENV_VAR}`,
-    'codex mcp list',
-    'codex',
-    `# unset ${TOKEN_ENV_VAR}`,
-    '',
-  ].join('\n');
   const generic = JSON.stringify(
     { transport: 'streamable-http', url, headers: { Authorization: `Bearer \${${TOKEN_ENV_VAR}}` } },
     null,
     2,
   );
-  return { url, install, env_var: TOKEN_ENV_VAR, codex_toml: codex, powershell, bash, generic_json: `${generic}\n` };
+  return { url, install, env_var: TOKEN_ENV_VAR, codex_toml: codex, generic_json: `${generic}\n` };
 }
 
 /** Commands for bash/zsh and PowerShell that register the gateway in a client; none contains a token. */

@@ -1,5 +1,5 @@
 # Every commit on main: all checks, then publish the image, then deploy it to the VPS.
-# Setup of the secrets and of the server side is described in docs/deploy-github.md.
+# Setup of the secrets and of the server side is described in docs/deploy.md.
 name: Deploy
 
 on:
@@ -30,6 +30,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - id: version
+        run: echo "value=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       - id: meta
         uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
         with:
@@ -37,6 +39,7 @@ jobs:
           tags: |
             type=sha
             type=raw,value=main
+            type=raw,value=${{ steps.version.outputs.value }}
       - name: Build for scanning
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:

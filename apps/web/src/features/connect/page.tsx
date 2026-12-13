@@ -6,8 +6,8 @@ import { CheckboxField, CodeBlock, Empty, ErrorNote, Loading, Notice, PageHeader
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
+import { Connected } from './connected';
 import { Choice, ConnectionStatus, CreateToken, InstallSteps } from './installer';
-import { Snippets } from './snippets';
 
 type Client = 'claude_app' | InstallClient;
 
@@ -110,9 +110,22 @@ export function ConnectPage() {
           </ol>
           <details className="rounded-lg border p-4">
             <summary className="cursor-pointer text-sm font-medium">{t('con.manual')}</summary>
-            <div className="mt-4"><Snippets config={config.data} /></div>
+            <div className="mt-4 grid min-w-0 gap-4">
+              <CodeBlock title={t('con.url')} value={config.data.url} />
+              <CodeBlock title={t('con.toml')} value={config.data.codex_toml} filename="mailgateway.config.toml" />
+              <p className="text-muted-foreground text-sm">{t('con.merge')}</p>
+              <CodeBlock title={t('con.generic')} value={config.data.generic_json} />
+              <Notice>{t('con.envNote')}</Notice>
+            </div>
           </details>
         </>
+      )}
+      {accounts.data && (
+        <Connected
+          accounts={accounts.data.items}
+          // A token that was just revoked or rotated must not stay on screen as something to install.
+          onEnded={(id) => setCreated((all) => Object.fromEntries(Object.entries(all).filter(([, key]) => key.id !== id)))}
+        />
       )}
     </>
   );

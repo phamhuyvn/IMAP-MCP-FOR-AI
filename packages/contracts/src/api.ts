@@ -226,8 +226,6 @@ export interface ConfigSnippets {
   install: Record<InstallClient, InstallCommands>;
   env_var: string;
   codex_toml: string;
-  powershell: string;
-  bash: string;
   generic_json: string;
 }
 export interface CreatedKeyDto {
@@ -254,11 +252,6 @@ export interface AuditDto {
 export interface Page<T> {
   items: T[];
   next_cursor: string | null;
-}
-export interface DashboardDto {
-  active_accounts: number;
-  active_keys: number;
-  recent_activity: AuditDto[];
 }
 export interface AdminUserDto {
   id: string;

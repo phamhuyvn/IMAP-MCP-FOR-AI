@@ -16,7 +16,7 @@ import type { UsersService } from '../users/service';
 const params = z.object({ id: uuidSchema });
 
 /** Audit for every user plus the administration API. None of it can reach mail or credentials. */
-export function registerSystemRoutes(app: FastifyInstance, ctx: AppContext, users: UsersService, guards: Guards) {
+export function registerAdminRoutes(app: FastifyInstance, ctx: AppContext, users: UsersService, guards: Guards) {
   const audit = (request: FastifyRequest, event: string, userId: string) =>
     ctx.audit.record({ event, status: 'ok', actorUserId: userId, requestId: request.id });
   const settings = (): SettingsDto => ({ ...ctx.settings.get(), public_base_url: ctx.config.baseUrl });

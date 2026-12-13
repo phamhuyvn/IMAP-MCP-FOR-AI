@@ -24,7 +24,7 @@ import { KeysService } from './modules/keys/service';
 import { registerMcpRoute } from './modules/mcp/route';
 import { ToolService } from './modules/mcp/tools';
 import { SettingsService } from './modules/settings/service';
-import { registerSystemRoutes } from './modules/system/routes';
+import { registerAdminRoutes } from './modules/admin/routes';
 import { UsersService } from './modules/users/service';
 import type { Config } from './shared/config';
 import { AppError } from './shared/errors';
@@ -170,7 +170,7 @@ export async function buildApp(options: AppOptions) {
   registerAuthRoutes(app, ctx, auth, guards);
   registerAccountRoutes(app, ctx, accounts, guards);
   registerKeyRoutes(app, ctx, keys, guards);
-  registerSystemRoutes(app, ctx, users, guards);
+  registerAdminRoutes(app, ctx, users, guards);
   const oauth = new OauthService(ctx, keys);
   await registerOauthRoutes(app, ctx, oauth, guards);
   const mcp = registerMcpRoute(app, ctx, keys, oauth, tools);

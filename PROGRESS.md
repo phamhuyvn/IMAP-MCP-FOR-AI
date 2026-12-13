@@ -46,7 +46,7 @@ Node 26.15.0 (bản riêng ở `/tmp/node26`), pnpm 11.10.0, Docker 29.10.2, Com
 | A09 | PASS | integration TLS/SSRF |
 | A10 | PASS | unit, integration, container |
 | A11 | MỘT PHẦN | có test rate/concurrency/timeout/hủy; chưa có load test |
-| A12 | PASS | container; rollback ghi trong `docs/backup-restore.md` |
+| A12 | PASS | container; rollback ghi trong `docs/operations.md` |
 | A13 | MỘT PHẦN | NPM + HTTPS thật: smoke pass, không publish port; còn Force SSL và gọi MCP bằng key hợp lệ |
 | A14 | PASS | Playwright (mobile 360px, copy, token một lần); chưa rà hết mọi trạng thái loading/empty/error, chưa audit WCAG |
 | A15 | PASS | không có SMTP/LLM/dịch vụ trả phí; `nodemailer` chỉ là phụ thuộc gián tiếp của `mailparser` |
@@ -98,6 +98,14 @@ Theo SPEC §18, **chưa nghiệm thu đầy đủ và chưa thể coi là produc
 
 Lấy số tiền tốn nhiều lượt gọi hơn vì `extract_from_email` nhận một thư mỗi lần; nếu cần, cho nhận nhiều `ref`.
 
+## Deploy tự động và bản 1.5.0 (2026-12-13, theo yêu cầu chủ dự án)
+- Deploy tự động chạy được từ commit `a32a58f`: CI, quét image, publish GHCR, SSH vào VPS. Hai lần đầu lỗi `denied` khi kéo image: package private, rồi một đăng nhập `ghcr.io` cũ trên VPS. `deploy.sh` nay thử lại không kèm đăng nhập (test deploy 17/17).
+- Gọn giao diện, giữ tính năng: menu còn Kết nối AI, Hộp mail, Nhật ký, Quản trị; tạo/xoay/thu hồi token chỉ ở trang Kết nối AI; Quản trị một trang ba tab. Địa chỉ cũ `/dashboard`, `/mcp-keys*` chuyển về `/connect`.
+- Mã: MCP handler tách sang `mcp/handlers.ts`, phân quyền vẫn ở `ToolService`; `modules/system` đổi thành `modules/admin`. Bỏ trường `bash`/`powershell` trong cấu hình trả về (thay đổi API REST).
+- Repo: README tiếng Anh và tiếng Việt kèm ảnh từ server test; `license: AGPL-3.0-only`; bỏ `image.yml` (deploy.yml thêm tag phiên bản).
+- **Khác SPEC §tài liệu:** bảy file `codex-connect`, `claude-connect`, `deploy-*`, `backup-restore`, `troubleshooting` gộp thành `docs/connect.md`, `docs/deploy.md`, `docs/operations.md` (chủ dự án duyệt trong kế hoạch 1.5.0); SPEC.md giữ nguyên.
+- Kiểm thử local: lint, typecheck, unit 78/78, integration 91/91, E2E 11/11, `pnpm audit --prod` sạch, test container 1.5.0 ALL PASSED.
+
 ## Lỗi phát hiện khi kiểm thử và đã sửa
 - `apps/server/package.json` mất hầu hết runtime dependencies; máy local vẫn pass nhờ `node_modules` cũ, `docker build` phát hiện.
 - Charset us-ascii từ Dovecot làm hỏng tiếng Việt.
@@ -105,7 +113,7 @@ Lấy số tiền tốn nhiều lượt gọi hơn vì `extract_from_email` nh�
 - `compose.yaml` thiếu biến xoay master key.
 
 ## Blocker và việc còn lại
-1. CI: lần đầu lệnh tạo workflow bị auto mode chặn (lý do "Undermining Oversight"); sau khi chủ dự án đồng ý, `ci.yml` và `image.yml` đã được tạo. YAML hợp lệ; chuỗi lệnh của job `checks` (trừ cài trình duyệt) pass trên bản sao sạch: unit 70/70, integration 66/66, E2E 8/8. **Chưa chạy trên GitHub**, chưa lint bằng `actionlint`; bước quét/đẩy image chưa được thử.
+1. CI: lần đầu lệnh tạo workflow bị auto mode chặn (lý do "Undermining Oversight"); sau khi chủ dự án đồng ý, `ci.yml` và `image.yml` (đã bỏ ở 1.5.0) đã được tạo. YAML hợp lệ; chuỗi lệnh của job `checks` (trừ cài trình duyệt) pass trên bản sao sạch: unit 70/70, integration 66/66, E2E 8/8. Đã chạy trên GitHub ngày 2026-12-13 (xem mục 1.5.0); chưa lint bằng `actionlint`.
 2. A13, TrueNAS, nhà cung cấp email thật: cần operator cấp môi trường và tài khoản test (qua secret store, không dán vào chat).
 3. Phiên Codex có model; load test.
 4. Chưa làm: tài liệu OpenAPI, bản arm64, egress firewall (operator).

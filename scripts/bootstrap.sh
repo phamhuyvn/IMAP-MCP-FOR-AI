@@ -20,4 +20,4 @@ else
   docker compose run --rm --no-deps mailgateway mgw bootstrap-admin --username "$username"
 fi
 docker compose up -d --wait
-echo "Started. Back up ./secrets separately from the database (docs/backup-restore.md)."
+echo "Started. Back up ./secrets separately from the database (docs/operations.md)."

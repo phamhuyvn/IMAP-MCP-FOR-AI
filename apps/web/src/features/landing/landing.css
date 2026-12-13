@@ -109,3 +109,12 @@
 .lp-end { padding-bottom: 5rem; }
 .lp-end h2 { margin-bottom: 0.5rem; }
 .lp-end p { margin-bottom: 1.5rem; color: var(--soft); }
+
+.lp-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-block: 2rem;
+  font-size: 0.875rem;
+}

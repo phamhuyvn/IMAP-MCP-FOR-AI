@@ -28,6 +28,7 @@ interface Copy {
   priceIncludes: string[];
   endTitle: string;
   endBody: string;
+  source: string;
 }
 
 export const copy: Record<'vi' | 'en', Copy> = {
@@ -91,11 +92,12 @@ export const copy: Record<'vi' | 'en', Copy> = {
     ],
     endTitle: 'Đã có tài khoản?',
     endBody: 'Tài khoản do quản trị viên của máy chủ này mời. Không có đăng ký công khai.',
+    source: 'Mã nguồn',
   },
   en: {
     language: 'Tiếng Việt',
     signIn: 'Sign in',
-    open: 'Open dashboard',
+    open: 'Open the app',
     title: 'Your AI can read your mail. It cannot touch it.',
     lead: 'MailGateway connects an IMAP mailbox to Claude and Codex over MCP, for reading only. You run it on your own server.',
     start: 'Connect a mailbox',
@@ -152,5 +154,6 @@ export const copy: Record<'vi' | 'en', Copy> = {
     ],
     endTitle: 'Have an account?',
     endBody: 'Accounts are invitations from the administrator of this server. There is no public sign-up.',
+    source: 'Source code',
   },
 };

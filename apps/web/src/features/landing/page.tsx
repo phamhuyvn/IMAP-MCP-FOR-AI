@@ -56,7 +56,7 @@ export function LandingPage() {
   const { language, setLanguage } = useI18n();
   const text = copy[language];
   const signedIn = Boolean(useSession().data);
-  const primary = signedIn ? { to: '/dashboard', label: text.open } : { to: '/login', label: text.signIn };
+  const primary = signedIn ? { to: '/connect', label: text.open } : { to: '/login', label: text.signIn };
   useEffect(() => {
     document.title = `MailGateway MCP: ${text.title}`;
     return () => { document.title = 'MailGateway MCP'; };
@@ -127,6 +127,11 @@ export function LandingPage() {
           <Link className="lp-button" to={primary.to}>{primary.label}</Link>
         </section>
       </main>
+
+      <footer className="lp-wrap lp-footer">
+        <p>© 2026 Phạm Đức Huy, AGPL-3.0</p>
+        <a href="https://github.com/phamhuyvn/IMAP-MCP-FOR-AI" rel="noreferrer">{text.source}</a>
+      </footer>
     </div>
   );
 }

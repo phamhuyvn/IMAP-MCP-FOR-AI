@@ -1,68 +1,111 @@
 # MailGateway MCP
 
-Cổng MCP tự host, nhiều người dùng, cho phép AI agent **đọc** email qua IMAP. Mỗi người đăng nhập web, thêm tài khoản IMAP, tạo API key giới hạn theo tài khoản và quyền, rồi cấu hình Codex (Bearer API key) hoặc kết nối Claude app qua OAuth ([docs/claude-connect.md](docs/claude-connect.md)).
+**English** · [Tiếng Việt](README.vi.md)
 
-**Chỉ đọc:** không SMTP, không gửi/xóa/di chuyển/sửa thư, không đổi trạng thái đã đọc, không đồng bộ mailbox, không LLM ở backend, không dịch vụ trả phí bắt buộc.
+A self-hosted, multi-user MCP gateway that lets AI assistants such as Claude and Codex **read** your IMAP mail, and nothing else. Each user adds their own mailboxes, chooses which ones an AI may see and can cut that access at any time. No SMTP, no changes to the mailbox, no copy of your mail on the server, no LLM in the backend, no paid service required.
 
-> Trạng thái: đã kiểm thử local và trên container. Container đã chạy trên VPS (chưa công khai qua HTTPS); chưa thử với nhà cung cấp email thật, Nginx Proxy Manager thật hay TrueNAS. Workflow GitHub Actions đã viết nhưng **chưa từng chạy trên GitHub**. Xem [PROGRESS.md](PROGRESS.md).
+![Public introduction page](docs/images/landing-en.png)
 
-## Thành phần
+## Three steps
 
-- `apps/server`: Node 26, Fastify, MCP TypeScript SDK (Streamable HTTP tại `/mcp`), ImapFlow, SQLite + Drizzle.
-- `apps/web`: React, Vite, Tailwind, shadcn/ui; tiếng Việt và tiếng Anh.
-- `packages/contracts`: schema Zod dùng chung cho REST và MCP.
-- Một Docker image duy nhất (linux/amd64), chạy UID 10001.
+1. Add a mailbox (IMAP host, port, username, password).
+2. Open **Connect AI**, tick the mailboxes the AI may read and pick the client.
+3. Claude app signs in by itself (OAuth). Claude Code and Codex get one command to paste, plus a token shown once.
 
-## Cài đặt trên VPS (sau Nginx Proxy Manager)
+![The Connect AI page](docs/images/connect-en.png)
+
+<img src="docs/images/mobile-en.png" alt="Introduction page on a phone" width="320">
+
+## What the AI can and cannot do
+
+| It can | It cannot |
+|---|---|
+| List folders, search, sort and count mail | Send, reply or forward |
+| Preview and read messages and threads | Delete, move or edit |
+| Read text from attachments | Mark a message as read |
+| Pull amounts, dates, codes and links out of a message | Open links, run attachments or see other users’ mail |
+
+## 14 MCP tools
+
+| Tool | What it does |
+|---|---|
+| `list_accounts`, `list_folders`, `get_folder_status` | Mailboxes, folders, message counts |
+| `list_emails`, `search_emails`, `search_all_accounts` | Browse and search, newest or oldest first |
+| `email_stats` | Counts by sender, domain and day |
+| `preview_emails` | First lines of up to 25 messages |
+| `read_email`, `read_emails_batch`, `get_email_thread` | Full text of messages and threads |
+| `extract_from_email` | Amounts, dates, order codes, links, contacts |
+| `list_attachments`, `read_attachment` | TXT, CSV, HTML, EML, PDF, DOCX, XLSX and small images |
+
+Scopes, inputs and limits: [docs/mcp-tools.md](docs/mcp-tools.md) (Vietnamese).
+
+## Install
+
+You need Docker with Compose, a domain with HTTPS and [Nginx Proxy Manager](https://nginxproxymanager.com) (or another reverse proxy on a shared Docker network). The image is `linux/amd64`.
 
 ```bash
-docker build -t mailgateway-mcp:1.0.0 .
-cp .env.example .env          # sửa PUBLIC_BASE_URL, NPM_NETWORK, TRUST_PROXY, ALLOWED_IMAP_HOSTS
+git clone https://github.com/phamhuyvn/IMAP-MCP-FOR-AI.git && cd IMAP-MCP-FOR-AI
+cp .env.example .env
+#   MAILGATEWAY_IMAGE=ghcr.io/phamhuyvn/mailgateway-mcp:1.5.0
+#   PUBLIC_BASE_URL, NPM_NETWORK, TRUST_PROXY, ALLOWED_IMAP_HOSTS
 docker compose config -q
-sudo scripts/bootstrap.sh <ten-admin>   # tạo data/, secrets/, admin đầu tiên, khởi động
+sudo scripts/bootstrap.sh <admin-username>
 ```
 
-Chi tiết: [docs/deploy-vps-npm.md](docs/deploy-vps-npm.md), [docs/deploy-truenas.md](docs/deploy-truenas.md).
+Then add a Proxy Host that forwards your domain to `mailgateway:3000`. Back up `./secrets` apart from the database: without the master key the stored mail passwords cannot be decrypted. Full guides: [deployment](docs/deploy.md), [operations](docs/operations.md).
 
-## Phát triển local
+## Connect a client
 
-Cần Node 26.15.0 (`.nvmrc`), pnpm 11.10.0, Docker (cho IMAP test).
+- **Claude app**: Settings → Connectors → Add custom connector → `https://<your-domain>/mcp`, then sign in and allow.
+- **Claude Code / Codex**: the **Connect AI** page creates the token and the install command for macOS, Linux or Windows.
+
+Details: [docs/connect.md](docs/connect.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  ai[Claude / Codex] -- MCP --> gw[MailGateway]
+  web[Browser] --> gw
+  gw -- "IMAP + TLS, read-only" --> mail[Mail server]
+  gw --> db[(SQLite)]
+```
+
+One process and one Docker image: Node 26, Fastify, MCP TypeScript SDK, ImapFlow, SQLite with Drizzle, React. `apps/server`, `apps/web`, and shared Zod schemas in `packages/contracts`.
+
+Mailbox passwords are encrypted with AES-256-GCM, web passwords use Argon2id, API keys are stored only as hashes, outbound connections are limited to hosts the administrator allows, and attachments are parsed in a separate process. See the [threat model](docs/threat-model.md).
+
+## Development
+
+Node 26.15.0, pnpm 11.10.0 and Docker (for the test mail server).
 
 ```bash
 pnpm install --frozen-lockfile
+pnpm lint && pnpm typecheck && pnpm test:unit
+pnpm fixture:up && pnpm test:integration
+pnpm build && pnpm exec playwright test --trace off
+pnpm fixture:down
+```
+
+To run it locally:
+
+```bash
 node -e "const f=require('fs'),c=require('crypto');f.mkdirSync('secrets',{recursive:true});for(const n of ['master_key','cursor_key'])f.writeFileSync('secrets/'+n,c.randomBytes(32),{flag:'wx',mode:0o400})"
-cp .env.example .env    # bật khối "Local development", bỏ PUBLIC_BASE_URL của Compose
+cp .env.example .env    # enable the "Local development" block, remove the Compose PUBLIC_BASE_URL
 pnpm dev                # web http://localhost:5173, API :3000
 ```
 
-Admin local: `pnpm build` rồi, từ `apps/server`, `node --env-file=../../.env dist/cli.js bootstrap-admin --username admin`.
+## What has been tested
 
-## Kiểm thử
+- Unit, integration (against a Dovecot test server), browser and container tests run on every commit to `main`.
+- One instance runs on a VPS behind Nginx Proxy Manager with HTTPS.
+- Not verified yet: TrueNAS SCALE, the Windows and zsh install commands, a sign-in from the real Claude app, and the newer search and extract tools on a real mailbox.
+- Run a single instance per database. Read-only access does not stop the AI from copying what it reads, so grant only the mailboxes it needs.
 
-```bash
-pnpm lint && pnpm typecheck
-pnpm test:unit
-pnpm fixture:up          # Dovecot test, chỉ bind 127.0.0.1
-pnpm test:integration
-pnpm build && pnpm exec playwright test --trace off   # cần: pnpm exec playwright install chromium
-pnpm fixture:down
-sudo env "PATH=$PATH" tests/container/run.sh mailgateway-mcp:1.0.0
-```
+## Documentation
 
-`tests/container/run.sh` cần root và Docker; nó tạo tạm mạng `mgw-test-mail` (11.22.33.0/24, internal), `mgw-test-edge`, container `mgw-test-*`, dùng `nginx:1.29-alpine` và port 127.0.0.1:39443.
+Guides are in Vietnamese. [Connect](docs/connect.md) · [Deploy](docs/deploy.md) · [Operations](docs/operations.md) · [Architecture](docs/architecture.md) · [Threat model](docs/threat-model.md) · [REST API](docs/api.md) · [MCP tools](docs/mcp-tools.md) · [Decisions](docs/adr) · [Specification](SPEC.md) · [Progress](PROGRESS.md)
 
-## CLI trong container
+## License
 
-`docker compose exec mailgateway mgw` in danh sách lệnh: `bootstrap-admin`, `allow-host`, `backup`, `verify-backup`, `restore`, `backup-secrets`, `restore-secrets`, `reset-link`, `reencrypt`, `generate-secrets`.
-
-## CI/CD
-
-- `.github/workflows/ci.yml`: audit, lint, typecheck, unit, integration, build, E2E, rồi build image và chạy `tests/container/run.sh`.
-- `.github/workflows/image.yml`: khi push tag `vX.Y.Z` khớp version trong `package.json`, chạy CI, quét image, đẩy `ghcr.io/<owner>/mailgateway-mcp:X.Y.Z` kèm SBOM và provenance. Tạo environment `release` có required reviewers để mỗi lần publish phải được duyệt. Image private cần `docker login ghcr.io` (token có `read:packages`) trên máy triển khai.
-
-## Tài liệu
-
-[Kiến trúc](docs/architecture.md) · [Threat model](docs/threat-model.md) · [REST API](docs/api.md) · [MCP tools](docs/mcp-tools.md) · [Kết nối Codex](docs/codex-connect.md) · [Backup/restore](docs/backup-restore.md) · [Xử lý sự cố](docs/troubleshooting.md) · [ADR](docs/adr) · [Kế hoạch](PLAN.md) · [Tiến độ](PROGRESS.md) · [Deploy tự động](docs/deploy-github.md)
-
-## Giấy phép
-Miễn phí và mã nguồn mở theo [GNU AGPL-3.0](LICENSE).
+© 2026 Phạm Đức Huy. Free and open source under the [GNU AGPL-3.0](LICENSE). If you run a modified version as a network service, you must offer its source to the users of that service.

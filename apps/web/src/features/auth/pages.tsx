@@ -49,7 +49,7 @@ export function LoginPage() {
   const state = location.state as { from?: string; reset?: boolean } | null;
   const login = useMutation({
     mutationFn: (body: object) => api<AuthResponse>('/auth/login', 'POST', body),
-    onSuccess: (session) => signIn(session, state?.from ?? '/dashboard'),
+    onSuccess: (session) => signIn(session, state?.from ?? '/connect'),
   });
   return (
     <Shell title={t('auth.login')} description={t('auth.loginHint')}>
@@ -102,7 +102,7 @@ export function RegisterPage() {
   const [mismatch, setMismatch] = useState(false);
   const register = useMutation({
     mutationFn: (body: object) => api<AuthResponse>('/auth/register', 'POST', body),
-    onSuccess: (session) => signIn(session, '/dashboard'),
+    onSuccess: (session) => signIn(session, '/connect'),
   });
   if (!link.token) return <Shell title={t('auth.register')}><NeedLink /></Shell>;
   return (
