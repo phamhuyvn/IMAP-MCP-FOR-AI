@@ -1,0 +1,46 @@
+# VPS behind an existing Nginx Proxy Manager. No public port: NPM reaches http://mailgateway:3000
+# over its external Docker network. Configure through .env (see .env.example).
+name: mailgateway
+
+services:
+  mailgateway:
+    image: ${MAILGATEWAY_IMAGE:-mailgateway-mcp:1.4.0}
+    restart: unless-stopped
+    init: true
+    user: "10001:10001"
+    environment:
+      NODE_ENV: production
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL in .env}
+      TRUST_PROXY: ${TRUST_PROXY:-}
+      ALLOWED_IMAP_HOSTS: ${ALLOWED_IMAP_HOSTS:-}
+      MCP_ALLOWED_ORIGINS: ${MCP_ALLOWED_ORIGINS:-}
+      OAUTH_REDIRECT_HOSTS: ${OAUTH_REDIRECT_HOSTS:-claude.ai,claude.com}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      # Database copies in ./data/backups; the key files are backed up separately.
+      BACKUP_EVERY_HOURS: ${BACKUP_EVERY_HOURS:-24}
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+      # Only changed while rotating the master key (docs/backup-restore.md).
+      MASTER_KEY_FILE: ${MASTER_KEY_FILE:-/run/secrets/master_key}
+      MASTER_KEY_VERSION: ${MASTER_KEY_VERSION:-1}
+      MASTER_KEY_OLD_FILES: ${MASTER_KEY_OLD_FILES:-}
+    volumes:
+      - ./data:/data
+      - ./secrets:/run/secrets:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 256
+    stop_grace_period: 20s
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "5" }
+    networks: [proxy]
+
+networks:
+  proxy:
+    external: true
+    name: ${NPM_NETWORK:-npm_network}

@@ -1,0 +1,30 @@
+# TrueNAS SCALE 25.10: Apps > Discover Apps > Install via YAML.
+# TrueNAS does not read a .env file: edit every value marked CHANGE before pasting.
+# Replace TANK with your pool, and create the two datasets owned by UID/GID 10001 first.
+services:
+  mailgateway:
+    image: ghcr.io/CHANGE_ORG/mailgateway-mcp:1.0.0 # CHANGE
+    restart: unless-stopped
+    init: true
+    user: "10001:10001"
+    environment:
+      NODE_ENV: production
+      BACKUP_EVERY_HOURS: "24"
+      PUBLIC_BASE_URL: https://mcp-mail.example.com # CHANGE
+      TRUST_PROXY: "" # CHANGE: address or subnet of Nginx Proxy Manager
+      ALLOWED_IMAP_HOSTS: "" # CHANGE: e.g. imap.example.com,mail.example.org
+    ports:
+      # CHANGE: a private LAN/VPN address of the NAS. Never publish on 0.0.0.0 or to the Internet.
+      - "192.168.1.10:30120:3000"
+    volumes:
+      - /mnt/TANK/apps/mailgateway/data:/data
+      - /mnt/TANK/apps/mailgateway/secrets:/run/secrets:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 256
+    stop_grace_period: 20s

@@ -1,0 +1,12 @@
+# Test only: joins the app to the isolated IMAP network and trusts the throwaway fixture CA.
+services:
+  mailgateway:
+    environment:
+      NODE_EXTRA_CA_CERTS: /fixture/ca.crt
+    volumes:
+      - ./fixture-ca:/fixture:ro
+    networks: [proxy, mail]
+networks:
+  mail:
+    external: true
+    name: mgw-test-mail

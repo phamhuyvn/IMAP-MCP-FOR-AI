@@ -1,0 +1,41 @@
+{
+  "name": "mailgateway-mcp",
+  "version": "1.4.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.10.0",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @mailgateway/server build:worker && pnpm -r --parallel dev",
+    "build": "pnpm --filter @mailgateway/web build && pnpm --filter @mailgateway/server build",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r typecheck && tsc -p tests/tsconfig.json",
+    "test": "pnpm test:unit && pnpm test:integration",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "pnpm --filter @mailgateway/server build:worker && vitest run --project integration",
+    "test:e2e": "pnpm build && playwright test",
+    "fixture:up": "bash tests/fixtures/imap/up.sh",
+    "fixture:down": "bash tests/fixtures/imap/down.sh",
+    "db:generate": "pnpm --filter @mailgateway/server db:generate",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@mailgateway/contracts": "workspace:*",
+    "@modelcontextprotocol/client": "2.5.0",
+    "@playwright/test": "1.66.0",
+    "@types/node": "^26.6.12",
+    "@types/yazl": "3.3.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "imapflow": "2.12.2",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2",
+    "yazl": "3.3.1"
+  }
+}

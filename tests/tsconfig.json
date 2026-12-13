@@ -1,0 +1,1 @@
+{ "extends": "../tsconfig.base.json", "include": ["**/*.ts", "../vitest.config.ts", "../playwright.config.ts"] }

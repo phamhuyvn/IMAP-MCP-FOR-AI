@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+.git
+.env
+.env.*
+data
+secrets
+backups
+tests
+docs
+test-results
+playwright-report
+*.sqlite*
+*.log

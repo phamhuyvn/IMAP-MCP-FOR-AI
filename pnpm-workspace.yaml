@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  better-sqlite3: false
+  esbuild: true
+minimumReleaseAgeExclude:
+  - tsx@4.23.16
+  - unpdf@3.1.0

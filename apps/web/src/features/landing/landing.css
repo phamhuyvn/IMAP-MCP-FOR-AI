@@ -1,0 +1,111 @@
+/* Scoped to .lp. The palette is airmail stationery: cool paper, navy ink, airmail blue, postmark red. */
+.lp {
+  --paper: #f3f6fa;
+  --sheet: #ffffff;
+  --ink: #14213d;
+  --soft: #4d5b76;
+  --line: #d3dce9;
+  --blue: #1f4fbf;
+  --on-blue: #ffffff;
+  --red: #b52f25;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  line-height: 1.65;
+}
+.dark .lp {
+  --paper: #0f1729;
+  --sheet: #17213a;
+  --ink: #e9eef8;
+  --soft: #a9b5cc;
+  --line: #2b3856;
+  --blue: #8fb0ff;
+  --on-blue: #0f1729;
+  --red: #ff8a7d;
+}
+.lp * { border-color: var(--line); }
+.lp-wrap { width: min(64rem, 100% - 2.5rem); margin-inline: auto; }
+.lp h1, .lp h2, .lp h3 { line-height: 1.2; text-wrap: balance; }
+.lp h1 { max-width: 24ch; font-size: clamp(2.25rem, 5.2vw, 3.5rem); font-weight: 800; letter-spacing: -0.03em; }
+.lp h2 { margin-bottom: 1.5rem; font-size: clamp(1.5rem, 3.5vw, 2.25rem); font-weight: 800; letter-spacing: -0.02em; }
+.lp h3 { margin-bottom: 0.5rem; font-size: 1.125rem; font-weight: 600; }
+.lp a, .lp button { border-radius: 0.375rem; }
+.lp :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+.lp-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; }
+.lp-bar nav { display: flex; align-items: center; gap: 0.75rem; }
+.lp-bar button { cursor: pointer; padding: 0.5rem; font-size: 0.875rem; }
+.lp-brand { font-weight: 800; letter-spacing: -0.01em; }
+
+.lp-button { display: inline-block; background: var(--blue); color: var(--on-blue); padding: 0.75rem 1.25rem; font-weight: 600; }
+.lp-button-quiet { padding: 0.4rem 0.9rem; font-size: 0.875rem; }
+
+.lp-hero { padding-block: clamp(1.5rem, 4vw, 2.75rem) 1rem; }
+.lp-hero > p { max-width: 54ch; margin-block: 1rem 1.5rem; color: var(--soft); font-size: 1.125rem; }
+.lp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
+.lp-actions a:not(.lp-button) { text-decoration: underline; text-underline-offset: 4px; }
+
+.lp section + section { margin-top: clamp(4rem, 9vw, 7rem); }
+
+/* The demo is a letter: its top edge carries the airmail stripe, used nowhere else. */
+.lp-demo { display: grid; margin-top: 2.25rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--sheet); overflow: hidden; }
+.lp-demo::before {
+  content: '';
+  grid-column: 1 / -1;
+  height: 0.5rem;
+  background: repeating-linear-gradient(135deg, var(--red) 0 14px, var(--sheet) 14px 22px, var(--blue) 22px 36px, var(--sheet) 36px 44px);
+}
+@media (min-width: 52rem) { .lp-demo { grid-template-columns: 1fr 1fr; } }
+.lp-inbox { border-bottom: 1px solid var(--line); }
+@media (min-width: 52rem) { .lp-inbox { border-bottom: 0; border-right: 1px solid var(--line); } }
+.lp-inbox-head { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); font-size: 0.875rem; }
+.lp-inbox-head span { color: var(--blue); font-weight: 600; }
+.lp-mail { display: grid; grid-template-columns: 0.6rem 1fr; column-gap: 0.75rem; padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--line); transition: background-color 0.4s; }
+.lp-mail:last-child { border-bottom: 0; }
+.lp-mail-read { background: color-mix(in srgb, var(--blue) 12%, transparent); }
+.lp-dot { grid-row: span 2; width: 0.6rem; height: 0.6rem; margin-top: 0.45rem; border-radius: 50%; background: var(--blue); }
+/* Unread mail is bold, and stays bold whatever the AI did. */
+.lp-from { font-weight: 800; font-size: 0.875rem; }
+.lp-subject { font-weight: 600; font-size: 0.875rem; }
+
+.lp-chat { display: grid; align-content: start; gap: 1.25rem; padding: 1.25rem; }
+.lp-asks { display: grid; justify-items: start; gap: 0.5rem; }
+.lp-asks p { color: var(--soft); font-size: 0.875rem; }
+.lp-asks button { cursor: pointer; border: 1px solid var(--line); padding: 0.4rem 0.8rem; font-size: 0.875rem; text-align: left; }
+.lp-asks button[aria-pressed='true'] { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); font-weight: 600; }
+.lp-answer { display: grid; justify-items: start; gap: 0.75rem; min-height: 7.5rem; align-content: start; }
+@media (prefers-reduced-motion: no-preference) {
+  .lp-answer p { animation: lp-appear 0.35s ease-out both; }
+  .lp-stamp { animation: lp-stamp 0.3s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+}
+.lp-stamp { display: inline-block; rotate: -4deg; border: 3px double var(--red) !important; border-radius: 0.375rem; padding: 0.2rem 0.75rem; color: var(--red); font-weight: 800; font-size: 0.875rem; }
+@keyframes lp-appear { from { opacity: 0; } }
+@keyframes lp-stamp { from { opacity: 0; transform: scale(1.7); } }
+.lp-demo figcaption { grid-column: 1 / -1; border-top: 1px solid var(--line); padding: 0.75rem 1.25rem; color: var(--soft); font-size: 0.8125rem; }
+
+/* A real sequence, so it is numbered. */
+.lp-steps { display: grid; gap: 2rem; counter-reset: step; }
+@media (min-width: 48rem) { .lp-steps { grid-template-columns: repeat(3, 1fr); } }
+.lp-steps li { counter-increment: step; border-top: 2px solid var(--ink); padding-top: 1rem; }
+.lp-steps li::before { content: counter(step); display: block; margin-bottom: 0.5rem; color: var(--blue); font-size: 2rem; font-weight: 800; line-height: 1; }
+.lp-steps p { color: var(--soft); }
+
+.lp-ledger { display: grid; border-block: 1px solid var(--line); }
+@media (min-width: 40rem) { .lp-ledger { grid-template-columns: 1fr 1fr; } }
+.lp-ledger > div { padding-block: 1.25rem; padding-right: 1.5rem; }
+.lp-ledger li { padding-block: 0.3rem; }
+.lp-cannot h3 { color: var(--red); }
+.lp-cannot li { position: relative; padding-left: 1.5rem; }
+.lp-cannot li::before { content: '✕' / ''; position: absolute; left: 0; color: var(--red); font-weight: 800; }
+.lp-note { max-width: 70ch; margin-top: 1.25rem; color: var(--soft); }
+
+.lp-price { display: grid; gap: 1.5rem; border-block: 1px solid var(--line); padding-block: 1.5rem; }
+@media (min-width: 40rem) { .lp-price { grid-template-columns: 1fr 1fr; } }
+.lp-amount { color: var(--blue); font-size: clamp(2.5rem, 7vw, 4rem); font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+.lp-price ul { margin-top: 0.75rem; color: var(--soft); list-style: disc; padding-left: 1.25rem; }
+
+.lp-end { padding-bottom: 5rem; }
+.lp-end h2 { margin-bottom: 0.5rem; }
+.lp-end p { margin-bottom: 1.5rem; color: var(--soft); }

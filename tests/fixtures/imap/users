@@ -1,0 +1,3 @@
+alice@test.local:{PLAIN}fixture-alice-pass
+alice.work@test.local:{PLAIN}fixture-work-pass
+bob@test.local:{PLAIN}fixture-bob-pass
