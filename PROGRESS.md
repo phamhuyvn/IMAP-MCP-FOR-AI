@@ -84,6 +84,7 @@ Theo SPEC §18, **chưa nghiệm thu đầy đủ và chưa thể coi là produc
 - MCP: thêm `search_all_accounts`, `email_stats`, `preview_emails`, `extract_from_email` (tổng 14 tool, không thêm scope); `search_emails`/`list_emails` thêm `detail`, `sort`, bộ lọc `cc, from_any, larger_than, smaller_than, flagged, answered, attachment_name, accent_insensitive`.
 - Deploy: `.github/workflows/deploy.yml` + `scripts/deploy.sh` (backup, đổi image, smoke test, rollback). `tests/deploy/run.sh` 15/15 với docker giả. **Chưa** chạy trên GitHub, chưa lint workflow bằng actionlint.
 - lint, typecheck, unit 78/78, integration 91/91, E2E 11/11, container test image 1.4.0.
+- Đã triển khai tay 1.4.0 ngày 2026-12-13 (chủ dự án đồng ý): backup trước, smoke HTTPS 10/10, container healthy. Rollback: image `mailgateway-mcp:1.3.0` và `compose.yaml.1.3.0`. Chưa gọi tool mới trên hộp mail thật.
 
 Đo trên 300 thư fixture (`tests/eval/mcp-efficiency.ts`, một lần chạy, ký tự là độ dài JSON kết quả):
 
